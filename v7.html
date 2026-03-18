@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unet Eco Farm - Trải nghiệm sinh thái & Nông nghiệp thông minh</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body { font-family: 'Inter', system-ui, sans-serif; }
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(40, 73, 161, 0.1); border-radius: 10px; }
+        html { scroll-behavior: smooth; }
+    </style>
+</head>
+<body class="bg-stone-50 text-stone-800 antialiased overflow-x-hidden">
+
+    <!-- NAVIGATION -->
+    <nav id="navbar" class="fixed w-full z-50 transition-all duration-500 bg-transparent py-5">
+        <div class="max-w-7xl mx-auto px-4 md:px-6 flex justify-between items-center">
+            <div class="flex items-center cursor-pointer transform hover:scale-105 transition-transform" onclick="switchPage('home')">
+                <img id="nav-logo" src="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 120'%3E%3Cpath d='M20,60 C10,20 60,10 100,20 C140,10 190,30 180,70 C170,110 120,110 90,100 C60,90 30,100 20,60 Z' fill='%232849A1'/%3E%3Ccircle cx='50' cy='20' r='8' fill='%232849A1'/%3E%3Ccircle cx='150' cy='15' r='6' fill='%232849A1'/%3E%3Ccircle cx='170' cy='100' r='10' fill='%232849A1'/%3E%3Ctext x='100' y='65' font-family='Arial, sans-serif' font-weight='900' font-size='40' fill='white' text-anchor='middle'%3EUNET%3C/text%3E%3Ctext x='100' y='95' font-family='Arial, sans-serif' font-weight='bold' font-size='14' fill='%23A3E635' text-anchor='middle'%3EECO FARM%3C/text%3E%3C/svg%3E" 
+                     alt="Unet Eco Farm Logo" 
+                     class="transition-all duration-300 object-contain h-16 md:h-20 bg-white p-2 rounded-2xl shadow-lg" />
+            </div>
+            
+            <div id="nav-links" class="hidden lg:flex gap-8 font-black uppercase tracking-[0.1em] text-[11px] text-white">
+                <button onclick="switchPage('home')" class="hover:text-lime-500 transition-colors">Trang chủ</button>
+                <a href="#about" onclick="switchPage('home')" class="hover:text-lime-500 transition-colors">Về chúng tôi</a>
+                <a href="#services" onclick="switchPage('home')" class="hover:text-lime-500 transition-colors">Dịch vụ</a>
+                <a href="#activities" onclick="switchPage('home')" class="hover:text-lime-500 transition-colors">Hoạt động</a>
+                <a href="#contact" onclick="switchPage('home')" class="hover:text-lime-500 transition-colors">Liên hệ</a>
+            </div>
+
+            <div class="hidden md:flex items-center gap-4">
+                <button onclick="document.getElementById('planner').scrollIntoView(); toggleChat(true);" id="nav-ai-btn" class="hidden xl:flex items-center gap-2 font-bold text-xs uppercase tracking-widest transition-colors text-lime-300 hover:text-white">
+                    <i data-lucide="bot" class="w-5 h-5"></i> Hỏi AI Lịch trình
+                </button>
+                <button onclick="switchPage('order')" id="nav-order-btn" class="px-8 py-3.5 rounded-[1.5rem] font-black transition-all transform hover:scale-105 shadow-xl bg-white text-blue-900">
+                    ĐẶT VÉ / HÀNG
+                </button>
+            </div>
+
+            <button class="lg:hidden text-blue-900 bg-white p-2.5 rounded-2xl shadow-lg" onclick="toggleMobileMenu()">
+                <i data-lucide="menu" id="mobile-menu-icon"></i>
+            </button>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden lg:hidden bg-white p-8 absolute w-full shadow-2xl flex flex-col gap-6 font-black text-blue-900 uppercase italic tracking-widest text-sm animate-in slide-in-from-top duration-300 top-full left-0">
+            <button onclick="switchPage('home'); toggleMobileMenu();" class="text-left py-3 border-b-2 border-blue-50">Trang chủ</button>
+            <a href="#about" onclick="switchPage('home'); toggleMobileMenu();" class="py-3 border-b-2 border-blue-50">Về chúng tôi</a>
+            <a href="#services" onclick="switchPage('home'); toggleMobileMenu();" class="py-3 border-b-2 border-blue-50">Dịch vụ</a>
+            <a href="#activities" onclick="switchPage('home'); toggleMobileMenu();" class="py-3 border-b-2 border-blue-50">Hoạt động</a>
+            <button onclick="switchPage('order'); toggleMobileMenu();" class="text-left py-3 border-b-2 border-blue-50 text-lime-600">Đặt hàng & Vé</button>
+        </div>
+    </nav>
+
+    <!-- ==================== HOME VIEW ==================== -->
+    <main id="home-view" class="block animate-in fade-in duration-700">
+        <!-- Hero Banner -->
+        <section class="relative h-screen flex items-center justify-center text-center px-4 overflow-hidden">
+            <div class="absolute inset-0 z-0">
+                <img src="https://images.unsplash.com/photo-1495904786722-d2b5a19a8535?auto=format&fit=crop&w=2400&q=90" class="w-full h-full object-cover" alt="Trang trại sinh thái" />
+                <div class="absolute inset-0 bg-blue-950/40 backdrop-blur-[1px]"></div>
+            </div>
+            <div class="relative z-10 max-w-5xl mx-auto pt-20">
+                <div class="inline-flex items-center gap-2 bg-blue-700/80 backdrop-blur-md text-lime-400 px-6 py-2.5 rounded-full text-sm font-black mb-8 shadow-xl uppercase tracking-widest border border-blue-500/50">
+                    <i data-lucide="sparkles" class="w-5 h-5 fill-lime-400"></i> UNET ECO FARM
+                </div>
+                <h1 class="text-5xl md:text-8xl font-black text-white mb-6 leading-[1.1] tracking-tight">
+                    Chạm vào thiên nhiên <br/>
+                    <span class="text-lime-400 italic drop-shadow-lg">Lớn lên cùng trải nghiệm</span>
+                </h1>
+                <p class="text-lg md:text-2xl text-blue-50 mb-10 max-w-3xl mx-auto font-medium leading-relaxed drop-shadow-md">
+                    UNET Eco Farm là mô hình trang trại giáo dục sinh thái, nơi trẻ em, gia đình và cộng đồng được kết nối trực tiếp với thiên nhiên thông qua các hoạt động trải nghiệm nông nghiệp, học tập thực hành và vui chơi ngoài trời.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-5 justify-center">
+                    <a href="#services" class="bg-lime-400 hover:bg-lime-300 text-blue-900 px-12 py-5 rounded-[2rem] font-black text-xl transition-all shadow-[0_0_40px_rgba(163,230,53,0.4)] flex items-center justify-center gap-3 transform hover:-translate-y-1">
+                        Khám phá ngay <i data-lucide="chevron-right" class="w-6 h-6"></i>
+                    </a>
+                    <a href="#contact" class="bg-white/10 hover:bg-white/20 backdrop-blur-md text-white border-2 border-white/30 px-10 py-5 rounded-[2rem] font-black text-xl transition-all">
+                        Đặt lịch tham quan
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Intro -->
+        <section class="py-24 px-4 bg-white relative">
+            <div class="max-w-7xl mx-auto">
+                <div class="grid lg:grid-cols-2 gap-16 items-center mb-24">
+                    <div class="order-2 lg:order-1 relative">
+                        <div class="relative rounded-[3rem] overflow-hidden border-8 border-white shadow-2xl z-10">
+                            <img src="https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=1200&q=90" alt="Hoạt động" class="w-full h-[500px] object-cover hover:scale-105 transition-transform duration-700" />
+                        </div>
+                        <div class="absolute -bottom-8 -right-8 w-64 h-64 bg-lime-100 rounded-[3rem] -z-0"></div>
+                        <div class="absolute -top-8 -left-8 w-40 h-40 bg-blue-50 rounded-full -z-0"></div>
+                        <div class="absolute top-1/2 -right-12 bg-white p-6 rounded-[2rem] shadow-xl z-20 hidden md:block border border-stone-100">
+                            <div class="text-4xl font-black text-lime-500 mb-1">100%</div>
+                            <div class="text-blue-900 font-bold text-sm uppercase tracking-widest">Trải nghiệm thật</div>
+                        </div>
+                    </div>
+                    
+                    <div class="order-1 lg:order-2">
+                        <h2 class="text-blue-700 font-black tracking-widest text-sm mb-4 uppercase italic flex items-center gap-2">
+                            <i data-lucide="leaf" class="w-5 h-5 text-lime-500"></i> Giới thiệu ngắn
+                        </h2>
+                        <h3 class="text-4xl md:text-5xl font-black text-blue-950 mb-6 leading-tight">Một không gian xanh cho những <span class="text-lime-500 underline decoration-lime-300">trải nghiệm thật</span></h3>
+                        <p class="text-stone-600 text-lg leading-relaxed font-medium mb-8">
+                            Tại UNET Eco Farm, mỗi hoạt động đều được thiết kế để người tham gia có thể học bằng trải nghiệm, khám phá bằng sự tò mò và trưởng thành qua kết nối với thiên nhiên. Từ vui chơi, dã ngoại, khám phá nông nghiệp đến workshop sáng tạo, chúng tôi mang đến một hành trình gần gũi và mới mẻ cho mọi lứa tuổi.
+                        </p>
+                        <a href="#about" class="inline-flex items-center gap-2 text-blue-700 font-black hover:text-lime-500 transition-colors group">
+                            Đọc câu chuyện của chúng tôi <i data-lucide="arrow-left" class="w-5 h-5 rotate-180 group-hover:translate-x-2 transition-transform"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="bg-stone-50 rounded-[4rem] p-10 md:p-20 border border-stone-100 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-96 h-96 bg-blue-100/50 rounded-full blur-3xl -z-0 translate-x-1/2 -translate-y-1/2"></div>
+                    <div class="relative z-10">
+                        <div class="text-center mb-16">
+                            <h4 class="text-3xl md:text-4xl font-black text-blue-900 mb-4">Vì sao chọn UNET ECO FARM?</h4>
+                            <p class="text-stone-500 font-medium">Hơn cả một chuyến đi, chúng tôi mang đến những giá trị bền vững.</p>
+                        </div>
+                        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                            <!-- Items -->
+                            <div class="bg-white rounded-[2rem] overflow-hidden shadow-sm hover:shadow-xl transition-all border border-stone-100 group">
+                                <div class="h-48 overflow-hidden"><img src="https://images.unsplash.com/photo-1516253593875-bd7ba052fbc5?auto=format&fit=crop&w=800&q=90" class="w-full h-full object-cover opacity-90 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500" /></div>
+                                <div class="p-6 relative">
+                                    <div class="absolute -top-10 right-6 bg-white p-4 rounded-2xl shadow-lg"><i data-lucide="sun" class="text-amber-500 w-8 h-8"></i></div>
+                                    <h5 class="text-blue-950 font-black text-xl mb-2 mt-2 pr-12">Không gian sinh thái xanh</h5>
+                                    <p class="text-stone-500 font-medium text-sm leading-relaxed">Rộng mở và vô cùng gần gũi với thiên nhiên hoang sơ.</p>
+                                </div>
+                            </div>
+                            <div class="bg-white rounded-[2rem] overflow-hidden shadow-sm hover:shadow-xl transition-all border border-stone-100 group">
+                                <div class="h-48 overflow-hidden"><img src="https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&w=800&q=90" class="w-full h-full object-cover opacity-90 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500" /></div>
+                                <div class="p-6 relative">
+                                    <div class="absolute -top-10 right-6 bg-white p-4 rounded-2xl shadow-lg"><i data-lucide="users" class="text-blue-500 w-8 h-8"></i></div>
+                                    <h5 class="text-blue-950 font-black text-xl mb-2 mt-2 pr-12">Hoạt động đa dạng</h5>
+                                    <p class="text-stone-500 font-medium text-sm leading-relaxed">Được thiết kế riêng cho trẻ em, gia đình, trường học và đoàn thể.</p>
+                                </div>
+                            </div>
+                            <div class="bg-white rounded-[2rem] overflow-hidden shadow-sm hover:shadow-xl transition-all border border-stone-100 group">
+                                <div class="h-48 overflow-hidden"><img src="https://images.unsplash.com/photo-1574943320219-553eb213f72d?auto=format&fit=crop&w=800&q=90" class="w-full h-full object-cover opacity-90 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500" /></div>
+                                <div class="p-6 relative">
+                                    <div class="absolute -top-10 right-6 bg-white p-4 rounded-2xl shadow-lg"><i data-lucide="book-open" class="text-emerald-500 w-8 h-8"></i></div>
+                                    <h5 class="text-blue-950 font-black text-xl mb-2 mt-2 pr-12">Giáo dục trải nghiệm</h5>
+                                    <p class="text-stone-500 font-medium text-sm leading-relaxed">Kết hợp văn hóa truyền thống và nông nghiệp hiện đại 4.0.</p>
+                                </div>
+                            </div>
+                            <div class="bg-white rounded-[2rem] overflow-hidden shadow-sm hover:shadow-xl transition-all border border-stone-100 group">
+                                <div class="h-48 overflow-hidden"><img src="https://images.unsplash.com/photo-1502086223501-7ea6ecd79368?auto=format&fit=crop&w=800&q=90" class="w-full h-full object-cover opacity-90 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500" /></div>
+                                <div class="p-6 relative">
+                                    <div class="absolute -top-10 right-6 bg-white p-4 rounded-2xl shadow-lg"><i data-lucide="shield-check" class="text-rose-500 w-8 h-8"></i></div>
+                                    <h5 class="text-blue-950 font-black text-xl mb-2 mt-2 pr-12">Môi trường an toàn</h5>
+                                    <p class="text-stone-500 font-medium text-sm leading-relaxed">Không gian vui chơi, học tập được kiểm soát an toàn và giàu cảm hứng.</p>
+                                </div>
+                            </div>
+                            <div class="bg-white rounded-[2rem] overflow-hidden shadow-sm hover:shadow-xl transition-all border border-stone-100 group">
+                                <div class="h-48 overflow-hidden"><img src="https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?auto=format&fit=crop&w=800&q=90" class="w-full h-full object-cover opacity-90 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500" /></div>
+                                <div class="p-6 relative">
+                                    <div class="absolute -top-10 right-6 bg-white p-4 rounded-2xl shadow-lg"><i data-lucide="leaf" class="text-lime-500 w-8 h-8"></i></div>
+                                    <h5 class="text-blue-950 font-black text-xl mb-2 mt-2 pr-12">Lối sống xanh</h5>
+                                    <p class="text-stone-500 font-medium text-sm leading-relaxed">Hướng đến sự phát triển bền vững và gắn kết cộng đồng vững mạnh.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- About -->
+        <section id="about" class="py-24 px-4 bg-blue-900 text-white relative overflow-hidden">
+            <div class="absolute inset-0 opacity-20">
+                <img src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=2400&q=80" class="w-full h-full object-cover mix-blend-overlay" />
+            </div>
+            <div class="max-w-7xl mx-auto relative z-10">
+                <div class="grid lg:grid-cols-2 gap-16 items-center mb-24">
+                    <div class="space-y-8">
+                        <div class="inline-flex items-center gap-2 bg-blue-800/80 backdrop-blur text-lime-400 px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-widest border border-blue-700">
+                            Về Chúng Tôi
+                        </div>
+                        <h3 class="text-5xl md:text-7xl font-black leading-[1.1]">Từ một hạt mầm nhỏ <br/><span class="text-lime-400 italic">đến khu vườn trải nghiệm</span></h3>
+                        <div class="prose prose-lg prose-invert max-w-none text-blue-100 font-medium">
+                            <p>Tại một vùng đất xanh mát, có một hạt mầm nhỏ luôn tò mò về thế giới xung quanh. Mỗi ngày, hạt mầm lắng nghe những câu chuyện mà nắng và gió mang tới.</p>
+                            <p>Nhưng rồi hạt mầm nhận ra rằng trong thế giới hiện đại, nhiều bạn nhỏ có thể tiếp cận công nghệ rất sớm nhưng lại ít có cơ hội được chạm vào đất, gieo một hạt giống hay cảm nhận vẻ đẹp thật sự của thiên nhiên.</p>
+                            <p class="text-xl font-bold text-white border-l-4 border-lime-400 pl-6 my-8 py-2">"Từ đó, hạt mầm ước mơ trở thành cầu nối đưa con người trở về gần hơn với môi trường sống tự nhiên."</p>
+                            <p>Và đó chính là khởi đầu của <strong>UNET Eco Farm</strong> – nơi mỗi đứa trẻ, mỗi gia đình và mỗi cộng đồng đều có thể bước vào hành trình khám phá, học hỏi và gieo cho mình một hạt mầm của sự sáng tạo, tình yêu thiên nhiên và lối sống xanh bền vững.</p>
+                        </div>
+                        <div class="grid grid-cols-2 gap-6 pt-6">
+                            <div class="bg-white/10 p-6 rounded-[2rem] backdrop-blur-sm border border-white/20">
+                                <h4 class="text-lime-400 font-black text-2xl mb-3 flex items-center gap-2"><i data-lucide="globe" class="w-6 h-6"></i> Tầm nhìn</h4>
+                                <p class="text-sm font-medium leading-relaxed">Trở thành mô hình trang trại giáo dục sinh thái tiêu biểu tại Việt Nam vào năm 2030.</p>
+                            </div>
+                            <div class="bg-white/10 p-6 rounded-[2rem] backdrop-blur-sm border border-white/20">
+                                <h4 class="text-lime-400 font-black text-2xl mb-3 flex items-center gap-2"><i data-lucide="heart" class="w-6 h-6"></i> Sứ mệnh</h4>
+                                <p class="text-sm font-medium leading-relaxed">Xây dựng không gian giáo dục mở, kết nối giá trị văn hóa và phương pháp trải nghiệm hiện đại.</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="relative">
+                        <div class="grid grid-cols-2 gap-4">
+                            <img src="https://images.unsplash.com/photo-1589923188900-85dae523342b?auto=format&fit=crop&w=800&q=80" class="rounded-[2rem] w-full h-64 object-cover shadow-lg transform translate-y-8" />
+                            <img src="https://images.unsplash.com/photo-1502086223501-7ea6ecd79368?auto=format&fit=crop&w=800&q=80" class="rounded-[2rem] w-full h-64 object-cover shadow-lg" />
+                            <img src="https://images.unsplash.com/photo-1518141528652-32a76f2dcb67?auto=format&fit=crop&w=800&q=80" class="rounded-[2rem] w-full h-64 object-cover shadow-lg col-span-2 mt-4" />
+                        </div>
+                        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-24 h-24 bg-lime-400 rounded-full flex items-center justify-center shadow-2xl animate-pulse">
+                            <i data-lucide="leaf" class="w-10 h-10 text-blue-900"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center mb-16 pt-12 border-t border-blue-800">
+                    <h3 class="text-3xl md:text-5xl font-black text-white italic">Giá trị cốt lõi – GROW</h3>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="bg-blue-800/80 backdrop-blur-md p-8 rounded-[3rem] border border-blue-700 hover:border-lime-400 transition-all text-center group shadow-xl">
+                        <div class="bg-blue-900 w-16 h-16 mx-auto rounded-full flex items-center justify-center text-lime-400 mb-6 group-hover:scale-110 transition-transform shadow-inner"><i data-lucide="globe"></i></div>
+                        <h4 class="text-2xl font-black mb-2 text-white">G - Global Connection</h4>
+                        <p class="text-blue-200 text-sm font-bold leading-relaxed">Kết nối tri thức toàn cầu với thực tiễn địa phương.</p>
+                    </div>
+                    <div class="bg-blue-800/80 backdrop-blur-md p-8 rounded-[3rem] border border-blue-700 hover:border-lime-400 transition-all text-center group shadow-xl">
+                        <div class="bg-blue-900 w-16 h-16 mx-auto rounded-full flex items-center justify-center text-lime-400 mb-6 group-hover:scale-110 transition-transform shadow-inner"><i data-lucide="heart"></i></div>
+                        <h4 class="text-2xl font-black mb-2 text-white">R - Respect</h4>
+                        <p class="text-blue-200 text-sm font-bold leading-relaxed">Tôn trọng thiên nhiên, con người và sự đa dạng.</p>
+                    </div>
+                    <div class="bg-blue-800/80 backdrop-blur-md p-8 rounded-[3rem] border border-blue-700 hover:border-lime-400 transition-all text-center group shadow-xl">
+                        <div class="bg-blue-900 w-16 h-16 mx-auto rounded-full flex items-center justify-center text-lime-400 mb-6 group-hover:scale-110 transition-transform shadow-inner"><i data-lucide="book-open"></i></div>
+                        <h4 class="text-2xl font-black mb-2 text-white">O - Open Learning</h4>
+                        <p class="text-blue-200 text-sm font-bold leading-relaxed">Giáo dục mở, tri thức đến từ trải nghiệm thực hành.</p>
+                    </div>
+                    <div class="bg-blue-800/80 backdrop-blur-md p-8 rounded-[3rem] border border-blue-700 hover:border-lime-400 transition-all text-center group shadow-xl">
+                        <div class="bg-blue-900 w-16 h-16 mx-auto rounded-full flex items-center justify-center text-lime-400 mb-6 group-hover:scale-110 transition-transform shadow-inner"><i data-lucide="sun"></i></div>
+                        <h4 class="text-2xl font-black mb-2 text-white">W - Well-being</h4>
+                        <p class="text-blue-200 text-sm font-bold leading-relaxed">Hạnh phúc toàn diện, tái tạo năng lượng thể chất và tinh thần.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Services -->
+        <section id="services" class="py-24 px-4 bg-stone-50">
+            <div class="max-w-7xl mx-auto">
+                <div class="text-center mb-20 max-w-3xl mx-auto">
+                    <h2 class="text-blue-700 font-black tracking-widest text-sm mb-4 uppercase italic">Dịch Vụ Tại UNET ECO FARM</h2>
+                    <h3 class="text-4xl md:text-6xl font-black text-blue-950 mb-6">Hệ Sinh Thái Trải Nghiệm Đa Dạng</h3>
+                    <p class="text-stone-600 font-medium text-lg">Mang đến hành trình vừa học vừa chơi, vừa thư giãn vừa kết nối cho nhiều nhóm khách hàng khác nhau.</p>
+                </div>
+
+                <div class="space-y-16">
+                    <!-- 1. Trải nghiệm cốt lõi -->
+                    <div class="grid lg:grid-cols-2 gap-12 items-center bg-white p-6 md:p-10 rounded-[3rem] shadow-sm border border-stone-100">
+                        <div class="rounded-[2.5rem] overflow-hidden h-[600px] relative group">
+                            <img src="https://images.unsplash.com/photo-1500937386664-56d1dfef3854?auto=format&fit=crop&w=1200&q=80" alt="Hoạt động nông nghiệp" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+                            <div class="absolute inset-0 bg-gradient-to-t from-blue-950/80 to-transparent"></div>
+                            <div class="absolute bottom-10 left-10 text-white">
+                                <div class="bg-lime-400 p-3 rounded-2xl inline-block mb-4"><i data-lucide="users" class="text-blue-900 w-8 h-8"></i></div>
+                                <h3 class="text-4xl font-black text-white shadow-sm">1. Trải nghiệm cốt lõi</h3>
+                            </div>
+                        </div>
+                        
+                        <div class="space-y-8 pr-6">
+                            <div class="group cursor-default">
+                                <h4 class="font-black text-2xl text-blue-900 mb-2 flex items-center gap-3"><span class="w-8 h-1 bg-lime-400 inline-block group-hover:w-12 transition-all"></span> Vui chơi & Dã ngoại</h4>
+                                <p class="text-stone-600 font-medium pl-11">Khu vui chơi ngoài trời (Sasuke, trượt cỏ, bắn cung, zipline...) và hoạt động dã ngoại (Camping, BBQ, Teambuilding).</p>
+                            </div>
+                            <div class="group cursor-default">
+                                <h4 class="font-black text-2xl text-blue-900 mb-2 flex items-center gap-3"><span class="w-8 h-1 bg-lime-400 inline-block group-hover:w-12 transition-all"></span> Văn hóa truyền thống</h4>
+                                <p class="text-stone-600 font-medium pl-11">Tái hiện làng quê Việt Nam qua các trò chơi dân gian (Ô ăn quan, nhảy sạp), tát mương bắt cá, và ẩm thực quê nhà 3 miền.</p>
+                            </div>
+                            <div class="group cursor-default">
+                                <h4 class="font-black text-2xl text-blue-900 mb-2 flex items-center gap-3"><span class="w-8 h-1 bg-lime-400 inline-block group-hover:w-12 transition-all"></span> Nông nghiệp thực hành</h4>
+                                <p class="text-stone-600 font-medium pl-11">Trực tiếp làm đất, gieo hạt, chăm sóc, thu hoạch và tìm hiểu mô hình nông nghiệp sạch - hữu cơ từ chuyên gia.</p>
+                            </div>
+                            <div class="group cursor-default">
+                                <h4 class="font-black text-2xl text-blue-900 mb-2 flex items-center gap-3"><span class="w-8 h-1 bg-lime-400 inline-block group-hover:w-12 transition-all"></span> Khám phá động vật</h4>
+                                <p class="text-stone-600 font-medium pl-11">Tham quan vườn thú mini với 30 loài động vật, cho thú ăn và tìm hiểu tập tính sinh lý của vật nuôi.</p>
+                            </div>
+                            <div class="group cursor-default">
+                                <h4 class="font-black text-2xl text-blue-900 mb-2 flex items-center gap-3"><span class="w-8 h-1 bg-lime-400 inline-block group-hover:w-12 transition-all"></span> Giáo dục & Sáng tạo</h4>
+                                <p class="text-stone-600 font-medium pl-11">Workshop thủ công (làm nến, xà phòng), chế biến ẩm thực, kỹ năng sinh tồn và các chương trình STEM nông trại.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Trải nghiệm khác biệt & Gia tăng -->
+                    <div class="grid lg:grid-cols-2 gap-12">
+                        <!-- Smart Farm -->
+                        <div class="bg-blue-900 text-white rounded-[3rem] shadow-xl relative overflow-hidden group h-[500px]">
+                            <img src="https://images.unsplash.com/photo-1530836369250-ef71a3a5e4b8?auto=format&fit=crop&w=1200&q=80" class="absolute inset-0 w-full h-full object-cover mix-blend-overlay opacity-50 group-hover:opacity-60 group-hover:scale-105 transition-all duration-700" alt="Smart Farm" />
+                            <div class="absolute inset-0 bg-gradient-to-b from-blue-950/80 to-blue-900/90"></div>
+                            <div class="relative z-10 p-10 h-full flex flex-col justify-center">
+                                <div class="flex items-center gap-4 mb-8">
+                                    <div class="bg-lime-400 p-3 rounded-2xl"><i data-lucide="zap" class="text-blue-900 w-6 h-6"></i></div>
+                                    <h3 class="text-3xl font-black text-white drop-shadow-md">2. Trải nghiệm khác biệt</h3>
+                                </div>
+                                <div class="space-y-8">
+                                    <div class="bg-black/20 p-6 rounded-3xl backdrop-blur-md border border-white/10">
+                                        <h4 class="font-black text-xl text-lime-400 mb-2 flex items-center gap-2"><i data-lucide="cpu" class="w-5 h-5"></i> Smart Farm (Drone & IoT)</h4>
+                                        <p class="text-blue-50 font-medium leading-relaxed">Trải nghiệm điều khiển drone, quan sát cảm biến môi trường, hệ thống tưới tự động, theo dõi bằng camera AI và khu nhà kính thủy canh.</p>
+                                    </div>
+                                    <div class="bg-black/20 p-6 rounded-3xl backdrop-blur-md border border-white/10">
+                                        <h4 class="font-black text-xl text-lime-400 mb-2 flex items-center gap-2"><i data-lucide="globe" class="w-5 h-5"></i> Trải nghiệm quốc tế</h4>
+                                        <p class="text-blue-50 font-medium leading-relaxed">Hội trại quốc tế, mô hình bò sữa hiện đại và tương tác các động vật đặc biệt (Cừu, dê Boer, thỏ New Zealand, Capybara).</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Dịch vụ gia tăng -->
+                        <div class="bg-white p-10 md:p-14 rounded-[3rem] shadow-sm border border-stone-100 flex flex-col justify-center">
+                            <div class="flex items-center gap-4 mb-10">
+                                <div class="bg-blue-100 p-3 rounded-2xl"><i data-lucide="layers" class="text-blue-700 w-6 h-6"></i></div>
+                                <h3 class="text-3xl font-black text-blue-900">3. Dịch vụ gia tăng</h3>
+                            </div>
+                            <div class="space-y-6">
+                                <div class="flex gap-4 p-5 bg-stone-50 rounded-2xl hover:bg-lime-50 transition-colors">
+                                    <div class="w-16 h-16 rounded-xl overflow-hidden shrink-0"><img src="https://images.unsplash.com/photo-1504280390224-3ebc69f29881?auto=format&fit=crop&w=400&q=80" class="w-full h-full object-cover" /></div>
+                                    <div>
+                                        <h5 class="font-black text-blue-900 text-lg">Lưu trú & Nghỉ dưỡng</h5>
+                                        <p class="text-stone-600 text-sm font-medium">Glamping (lều cao cấp), homestay farm, nhà gỗ sinh thái.</p>
+                                    </div>
+                                </div>
+                                <div class="flex gap-4 p-5 bg-stone-50 rounded-2xl hover:bg-lime-50 transition-colors">
+                                    <div class="w-16 h-16 rounded-xl overflow-hidden shrink-0"><img src="https://images.unsplash.com/photo-1498837167922-ddd27525d352?auto=format&fit=crop&w=400&q=80" class="w-full h-full object-cover" /></div>
+                                    <div>
+                                        <h5 class="font-black text-blue-900 text-lg">Ẩm thực & Đồ uống</h5>
+                                        <p class="text-stone-600 text-sm font-medium">Nhà hàng farm-to-table, cơm quê truyền thống, cafe sân vườn.</p>
+                                    </div>
+                                </div>
+                                <div class="flex gap-4 p-5 bg-stone-50 rounded-2xl hover:bg-lime-50 transition-colors">
+                                    <div class="w-16 h-16 rounded-xl overflow-hidden shrink-0"><img src="https://images.unsplash.com/photo-1517512006864-7edc3e1e48f3?auto=format&fit=crop&w=400&q=80" class="w-full h-full object-cover" /></div>
+                                    <div>
+                                        <h5 class="font-black text-blue-900 text-lg">Check-in & Chụp ảnh</h5>
+                                        <p class="text-stone-600 text-sm font-medium">Concept đồng quê, thuê trang phục vintage, studio ngoài trời.</p>
+                                    </div>
+                                </div>
+                                <div class="flex gap-4 p-5 bg-stone-50 rounded-2xl hover:bg-lime-50 transition-colors">
+                                    <div class="w-16 h-16 rounded-xl overflow-hidden shrink-0"><img src="https://images.unsplash.com/photo-1587049352851-8d4e89134a6e?auto=format&fit=crop&w=400&q=80" class="w-full h-full object-cover" /></div>
+                                    <div>
+                                        <h5 class="font-black text-blue-900 text-lg">Bán lẻ & Quà tặng</h5>
+                                        <p class="text-stone-600 text-sm font-medium">Nông sản sạch, xà phòng handmade, quà lưu niệm nông trại.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Activities Gallery -->
+        <section id="activities" class="py-24 px-4 bg-stone-100">
+            <div class="max-w-7xl mx-auto">
+                <div class="text-center mb-16">
+                    <h2 class="text-lime-600 font-black tracking-widest text-sm mb-4 uppercase italic">Hành trình trải nghiệm</h2>
+                    <h3 class="text-4xl md:text-5xl font-black text-blue-950 mb-6">Mỗi Hoạt Động Là Một Hạt Mầm Xanh</h3>
+                    <p class="text-stone-600 text-lg font-medium max-w-2xl mx-auto mb-12">Tại UNET Eco Farm, mỗi hoạt động đều được xây dựng như một hành trình khám phá, nơi người tham gia không chỉ vui chơi mà còn học hỏi và trưởng thành qua từng trải nghiệm thực tế.</p>
+                    
+                    <div class="flex flex-wrap justify-center gap-4">
+                        <span class="bg-white px-6 py-2 rounded-full font-bold text-blue-900 shadow-sm text-sm border border-stone-200">👦 Trẻ em & Học sinh</span>
+                        <span class="bg-white px-6 py-2 rounded-full font-bold text-blue-900 shadow-sm text-sm border border-stone-200">👨‍👩‍👧‍👦 Gia đình cuối tuần</span>
+                        <span class="bg-white px-6 py-2 rounded-full font-bold text-blue-900 shadow-sm text-sm border border-stone-200">🏫 Trường học ngoại khóa</span>
+                        <span class="bg-white px-6 py-2 rounded-full font-bold text-blue-900 shadow-sm text-sm border border-stone-200">🏢 Doanh nghiệp & Teambuilding</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="activity-gallery">
+                    <!-- Injected via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact & Booking -->
+        <section id="contact" class="py-24 bg-blue-900 relative">
+            <div class="max-w-7xl mx-auto px-4 relative z-10">
+                <div class="bg-white rounded-[4rem] overflow-hidden shadow-2xl flex flex-col lg:flex-row border-8 border-blue-800">
+                    <div class="lg:w-1/2 relative bg-blue-50">
+                        <div class="absolute inset-0 z-0">
+                            <img src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1600&q=80" class="w-full h-full object-cover opacity-20 mix-blend-multiply" />
+                        </div>
+                        <div class="relative z-10 p-10 lg:p-20">
+                            <h3 class="text-4xl md:text-5xl font-black text-blue-900 mb-6 leading-tight">Liên hệ với <br/><span class="text-lime-500">UNET ECO FARM</span></h3>
+                            <p class="text-blue-800/80 mb-10 text-lg font-bold italic bg-white/50 p-4 rounded-2xl backdrop-blur-sm">
+                                "Hãy cùng UNET Eco Farm tạo nên những trải nghiệm đáng nhớ, nơi mỗi bước chân là một bài học."
+                            </p>
+                            
+                            <div class="space-y-6 font-black text-blue-900">
+                                <div class="flex items-center gap-4 bg-white/80 backdrop-blur-md p-5 rounded-2xl shadow-sm hover:scale-105 transition-transform"><i data-lucide="phone" class="text-blue-600 w-6 h-6"></i> 090 123 4567</div>
+                                <div class="flex items-center gap-4 bg-white/80 backdrop-blur-md p-5 rounded-2xl shadow-sm hover:scale-105 transition-transform"><i data-lucide="mail" class="text-blue-600 w-6 h-6"></i> contact@unetecofarm.vn</div>
+                                <div class="flex items-center gap-4 bg-white/80 backdrop-blur-md p-5 rounded-2xl shadow-sm hover:scale-105 transition-transform"><i data-lucide="map-pin" class="text-blue-600 w-6 h-6"></i> Đà Nẵng, Việt Nam</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="lg:w-1/2 p-10 lg:p-16">
+                        <div id="form-success" class="hidden h-full flex-col items-center justify-center text-center py-10">
+                            <div class="bg-lime-400 p-6 rounded-full mb-6 shadow-xl"><i data-lucide="check-circle" class="w-12 h-12 text-blue-900"></i></div>
+                            <h4 class="text-2xl font-black text-blue-900">Gửi thông tin thành công!</h4>
+                            <p class="mt-2 font-bold text-stone-500">Chúng tôi sẽ liên hệ tư vấn lộ trình phù hợp nhất cho bạn.</p>
+                        </div>
+                        
+                        <form id="contact-form" onsubmit="handleFormSubmit(event, 'contact-form', 'form-success')" class="space-y-4">
+                            <h4 class="font-black text-2xl text-blue-950 mb-6 uppercase tracking-widest flex items-center gap-3">
+                                <i data-lucide="calendar" class="text-lime-500"></i> Đăng ký tư vấn
+                            </h4>
+                            <input type="text" required placeholder="Họ và tên *" class="w-full px-5 py-4 rounded-2xl bg-stone-50 border-2 border-stone-100 outline-none focus:border-blue-600 font-bold" />
+                            <div class="grid grid-cols-2 gap-4">
+                                <input type="tel" required placeholder="Số điện thoại *" class="w-full px-5 py-4 rounded-2xl bg-stone-50 border-2 border-stone-100 outline-none focus:border-blue-600 font-bold" />
+                                <input type="email" placeholder="Email" class="w-full px-5 py-4 rounded-2xl bg-stone-50 border-2 border-stone-100 outline-none focus:border-blue-600 font-bold" />
+                            </div>
+                            <input type="text" placeholder="Đơn vị / Trường học / Gia đình" class="w-full px-5 py-4 rounded-2xl bg-stone-50 border-2 border-stone-100 outline-none focus:border-blue-600 font-bold" />
+                            <select class="w-full px-5 py-4 rounded-2xl bg-stone-50 border-2 border-stone-100 outline-none focus:border-blue-600 font-bold text-stone-600">
+                                <option value="">Nhu cầu quan tâm...</option>
+                                <option>Tham quan & Vui chơi trong ngày</option>
+                                <option>Hoạt động giáo dục (STEM, Workshop)</option>
+                                <option>Nghỉ dưỡng & Glamping</option>
+                                <option>Trải nghiệm Smart Farm / Hội trại quốc tế</option>
+                            </select>
+                            <div class="grid grid-cols-2 gap-4">
+                                <input type="number" placeholder="Số lượng người" class="w-full px-5 py-4 rounded-2xl bg-stone-50 border-2 border-stone-100 outline-none focus:border-blue-600 font-bold" />
+                                <input type="text" placeholder="Thời gian dự kiến" class="w-full px-5 py-4 rounded-2xl bg-stone-50 border-2 border-stone-100 outline-none focus:border-blue-600 font-bold" />
+                            </div>
+                            <textarea placeholder="Nội dung cần tư vấn chi tiết..." class="w-full px-5 py-4 rounded-2xl bg-stone-50 border-2 border-stone-100 outline-none focus:border-blue-600 font-bold h-28"></textarea>
+                            <button type="submit" class="w-full bg-blue-700 hover:bg-blue-800 text-white font-black py-5 rounded-2xl shadow-xl transition-all transform hover:-translate-y-1 text-lg flex items-center justify-center gap-2">
+                                GỬI YÊU CẦU ĐẶT LỊCH <i data-lucide="send" class="w-5 h-5"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- AI Planner Prompt -->
+        <section id="planner" class="py-20 bg-stone-100">
+            <div class="max-w-4xl mx-auto px-4 text-center">
+                <div class="inline-flex items-center gap-2 bg-blue-100 text-blue-800 px-4 py-1.5 rounded-full text-xs font-black uppercase mb-6">
+                    <i data-lucide="bot" class="w-4 h-4"></i> Trợ lý AI Unet Buddy
+                </div>
+                <h2 class="text-3xl font-black text-blue-950 mb-6">Bạn cần gợi ý lịch trình?</h2>
+                <button onclick="toggleChat(true)" class="bg-lime-400 hover:bg-lime-500 text-blue-900 px-8 py-4 rounded-[2rem] font-black shadow-lg transition-all">
+                    Chat với AI ngay
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== ORDER VIEW ==================== -->
+    <main id="order-view" class="hidden pt-32 pb-24 px-4 max-w-7xl mx-auto animate-in slide-in-from-right duration-500 min-h-screen">
+        <div class="flex flex-col md:flex-row gap-12">
+            <div class="flex-1">
+                <div class="flex items-center gap-4 mb-10">
+                    <button onclick="switchPage('home')" class="p-3 bg-stone-100 hover:bg-stone-200 rounded-full transition-all shadow-sm">
+                        <i data-lucide="arrow-left" class="text-blue-900"></i>
+                    </button>
+                    <h2 class="text-4xl font-black text-blue-950 uppercase italic tracking-tighter">Đặt Hàng & Dịch Vụ</h2>
+                </div>
+                <div id="product-list" class="grid grid-cols-1 sm:grid-cols-2 gap-8">
+                    <!-- Products injected via JS -->
+                </div>
+            </div>
+
+            <div class="w-full lg:w-[450px]">
+                <div class="bg-blue-950 rounded-[4rem] p-10 text-white sticky top-32 shadow-2xl border-4 border-blue-900">
+                    <h3 class="text-3xl font-black mb-10 flex items-center gap-4 italic border-b border-white/10 pb-6">
+                        <i data-lucide="shopping-bag" class="text-lime-400 w-8 h-8"></i> Đơn hàng
+                    </h3>
+                    
+                    <div id="empty-cart-msg" class="text-center py-20 opacity-40">
+                        <i data-lucide="bot" class="w-16 h-16 mx-auto mb-6 opacity-20"></i>
+                        <p class="font-black text-lg">Chưa có sản phẩm nào</p>
+                    </div>
+
+                    <div id="cart-items" class="space-y-6 mb-10 max-h-[400px] overflow-y-auto pr-3 custom-scrollbar hidden">
+                        <!-- Cart items injected via JS -->
+                    </div>
+
+                    <div id="cart-footer" class="border-t border-white/10 pt-8 hidden">
+                        <div class="flex justify-between items-center mb-10">
+                            <span class="font-bold text-blue-300 text-sm">Tổng cộng:</span>
+                            <span id="cart-total" class="text-3xl font-black text-lime-400">0đ</span>
+                        </div>
+                        
+                        <div id="order-success" class="hidden bg-lime-400/20 text-lime-400 p-6 rounded-[2rem] text-center border-2 border-lime-400/30 animate-in zoom-in">
+                            <i data-lucide="check-circle" class="mx-auto mb-3 w-10 h-10"></i>
+                            <p class="font-black text-lg uppercase italic tracking-tighter">Đã ghi nhận đơn hàng!</p>
+                        </div>
+                        
+                        <form id="order-form" onsubmit="handleFormSubmit(event, 'order-form', 'order-success', true)" class="space-y-5">
+                            <input type="text" required placeholder="Họ tên của bạn" class="w-full bg-white/5 border-2 border-white/10 rounded-2xl px-6 py-4 outline-none focus:border-lime-400 font-bold text-sm" />
+                            <input type="tel" required placeholder="Số điện thoại" class="w-full bg-white/5 border-2 border-white/10 rounded-2xl px-6 py-4 outline-none focus:border-lime-400 font-bold text-sm" />
+                            <button type="submit" class="w-full bg-lime-400 hover:bg-lime-300 text-blue-900 font-black py-6 rounded-[2rem] shadow-2xl transition-all flex items-center justify-center gap-3 text-lg transform hover:-translate-y-1">
+                                <i data-lucide="credit-card" class="w-6 h-6"></i> HOÀN TẤT ĐẶT HÀNG
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer id="footer" class="bg-blue-950 text-white pt-20 pb-10 px-4 relative overflow-hidden">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-10 border-b border-blue-900/50 pb-10">
+            <div class="text-center md:text-left">
+                <img src="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 120'%3E%3Cpath d='M20,60 C10,20 60,10 100,20 C140,10 190,30 180,70 C170,110 120,110 90,100 C60,90 30,100 20,60 Z' fill='%232849A1'/%3E%3Ccircle cx='50' cy='20' r='8' fill='%232849A1'/%3E%3Ccircle cx='150' cy='15' r='6' fill='%232849A1'/%3E%3Ccircle cx='170' cy='100' r='10' fill='%232849A1'/%3E%3Ctext x='100' y='65' font-family='Arial, sans-serif' font-weight='900' font-size='40' fill='white' text-anchor='middle'%3EUNET%3C/text%3E%3Ctext x='100' y='95' font-family='Arial, sans-serif' font-weight='bold' font-size='14' fill='%23A3E635' text-anchor='middle'%3EECO FARM%3C/text%3E%3C/svg%3E" 
+                     alt="Footer Logo" class="h-20 mb-6 bg-white p-2 rounded-2xl mx-auto md:mx-0" />
+                <p class="text-blue-300 font-bold max-w-sm text-sm">Không gian giáo dục sinh thái – trải nghiệm xanh – kết nối cộng đồng.</p>
+            </div>
+            <div class="text-center md:text-right space-y-3 text-sm font-medium">
+                <p class="flex items-center justify-center md:justify-end gap-2"><i data-lucide="map-pin" class="w-4 h-4 text-lime-400"></i> Đà Nẵng, Việt Nam</p>
+                <p class="flex items-center justify-center md:justify-end gap-2"><i data-lucide="phone" class="w-4 h-4 text-lime-400"></i> 090 123 4567</p>
+                <p class="flex items-center justify-center md:justify-end gap-2"><i data-lucide="mail" class="w-4 h-4 text-lime-400"></i> contact@unetecofarm.vn</p>
+                <div class="flex justify-center md:justify-end gap-4 mt-4 text-lime-400 font-black tracking-widest uppercase text-xs pt-4">
+                    <a href="#" class="hover:text-white transition-colors">Fanpage</a> | <a href="#" class="hover:text-white transition-colors">Website</a>
+                </div>
+            </div>
+        </div>
+        <div class="max-w-7xl mx-auto pt-6 text-center text-blue-700 font-black text-[10px] uppercase tracking-[0.3em]">
+            © 2024 UNET ECO FARM
+        </div>
+    </footer>
+
+    <!-- FLOATING AI BUDDY -->
+    <div class="fixed bottom-8 right-8 z-[100]">
+        <!-- Chat Interface (Hidden by default) -->
+        <div id="chat-interface" class="hidden bg-white w-[350px] md:w-[480px] h-[650px] rounded-[4rem] shadow-2xl flex flex-col overflow-hidden border-4 border-blue-700 animate-in zoom-in duration-300">
+            <div class="bg-blue-700 p-10 text-white flex justify-between items-center relative">
+                <div class="flex items-center gap-5">
+                    <div class="bg-white/20 p-4 rounded-[1.5rem]"><i data-lucide="bot" class="w-8 h-8"></i></div>
+                    <div>
+                        <h4 class="font-black text-xl italic leading-none">Unet Buddy ✨</h4>
+                        <p class="text-[10px] font-black uppercase tracking-widest mt-2 opacity-70">Trợ lý ảo 4.0</p>
+                    </div>
+                </div>
+                <button onclick="toggleChat(false)" class="hover:bg-white/10 p-2 rounded-full"><i data-lucide="x"></i></button>
+            </div>
+            
+            <div id="chat-messages" class="flex-1 overflow-y-auto p-10 space-y-8 bg-stone-50 custom-scrollbar">
+                <!-- Messages will be injected here -->
+            </div>
+            
+            <div class="p-8 bg-white border-t-2 flex gap-4 items-center">
+                <input type="text" id="chat-input" onkeypress="if(event.key === 'Enter') handleChatSend()" placeholder="Hỏi mình về lịch trình nhé..." class="flex-1 bg-stone-100 px-8 py-5 rounded-[2rem] outline-none focus:ring-4 ring-blue-50 font-bold text-sm" />
+                <button onclick="handleChatSend()" class="bg-blue-700 text-white p-5 rounded-[1.5rem] shadow-xl hover:bg-blue-800 transition-all"><i data-lucide="send" class="w-6 h-6"></i></button>
+            </div>
+        </div>
+
+        <!-- Chat Button (Visible by default) -->
+        <button id="chat-btn" onclick="toggleChat(true)" class="bg-blue-700 hover:bg-blue-800 text-white p-6 rounded-full shadow-2xl transition-all transform hover:scale-110 flex items-center gap-5 group border-4 border-blue-600/50">
+            <span class="max-w-0 overflow-hidden group-hover:max-w-xs transition-all duration-500 font-black whitespace-nowrap uppercase tracking-widest text-xs italic">Tư vấn ✨ AI</span>
+            <i data-lucide="bot" class="w-10 h-10 text-lime-400"></i>
+        </button>
+    </div>
+
+    <!-- JAVASCRIPT -->
+    <script>
+        // --- DATA ---
+        const products = [
+            { id: 1, name: "Vé trọn gói Sasuke & Zipline", price: "180.000đ", priceNum: 180000, img: "https://images.unsplash.com/photo-1533587851505-d119e13fa0d7?auto=format&fit=crop&w=800&q=80", category: "Vui chơi" },
+            { id: 2, name: "Vé Mini Zoo (30 loài động vật)", price: "120.000đ", priceNum: 120000, img: "https://images.unsplash.com/photo-1514068574489-503a8eb91592?auto=format&fit=crop&w=800&q=80", category: "Khám phá" },
+            { id: 3, name: "Smart Farm Tour (Drone/IoT)", price: "250.000đ", priceNum: 250000, img: "https://images.unsplash.com/photo-1530836369250-ef71a3a5e4b8?auto=format&fit=crop&w=800&q=80", category: "Công nghệ" },
+            { id: 4, name: "Gói Glamping Cao Cấp (2N1Đ)", price: "1.500.000đ", priceNum: 1500000, img: "https://images.unsplash.com/photo-1504280390224-3ebc69f29881?auto=format&fit=crop&w=800&q=80", category: "Lưu trú" },
+            { id: 5, name: "Mật ong hoa rừng Unet", price: "280.000đ", priceNum: 280000, img: "https://images.unsplash.com/photo-1587049352851-8d4e89134a6e?auto=format&fit=crop&w=800&q=80", category: "Quà tặng" },
+            { id: 6, name: "Xà phòng thảo mộc Handmade", price: "95.000đ", priceNum: 95000, img: "https://images.unsplash.com/photo-1600857062241-98e5dba7f214?auto=format&fit=crop&w=800&q=80", category: "Quà tặng" }
+        ];
+
+        const activities = [
+            {title: "Khám phá thiên nhiên", img: "https://images.unsplash.com/photo-1444858291040-58f756a3bdd6?auto=format&fit=crop&w=1000&q=80", desc: "Tìm hiểu cây cối, quan sát hệ sinh thái và cảm nhận nhịp sống tự nhiên."},
+            {title: "Trải nghiệm nông nghiệp", img: "https://images.unsplash.com/photo-1464226184884-fa280b87c399?auto=format&fit=crop&w=1000&q=80", desc: "Gieo hạt, thu hoạch và khám phá hành trình từ nông trại đến bàn ăn."},
+            {title: "Vui chơi ngoài trời", img: "https://images.unsplash.com/photo-1533587851505-d119e13fa0d7?auto=format&fit=crop&w=1000&q=80", desc: "Các trò chơi vận động, dã ngoại và teambuilding trong môi trường an toàn."},
+            {title: "Khám phá động vật", img: "https://images.unsplash.com/photo-1484557985045-edf25e08da73?auto=format&fit=crop&w=1000&q=80", desc: "Tương tác với các loài vật thân thiện, học hỏi về đặc điểm sinh học."},
+            {title: "Workshop sáng tạo", img: "https://images.unsplash.com/photo-1493770348161-369560ae357d?auto=format&fit=crop&w=1000&q=80", desc: "Làm nến, xà phòng, tái chế và các hoạt động mang tính thực hành cao."},
+            {title: "Văn hóa dân gian", img: "https://images.unsplash.com/photo-1552083375-1447ce886485?auto=format&fit=crop&w=1000&q=80", desc: "Khơi gợi truyền thống qua trò chơi, đời sống nông thôn và ẩm thực."}
+        ];
+
+        // --- STATE ---
+        let currentPage = 'home';
+        let isMobileMenuOpen = false;
+        let cart = [];
+        let isChatOpen = false;
+        let chatMessages = [
+            { role: 'ai', text: 'Chào mừng bạn đến với Unet Eco Farm ✨. Bạn muốn tìm hiểu về khu Smart Farm, Hội trại quốc tế hay đặt vé Mini Zoo với 30 loài động vật?' }
+        ];
+
+        // --- INITIALIZATION ---
+        document.addEventListener('DOMContentLoaded', () => {
+            renderActivities();
+            renderProducts();
+            renderChatMessages();
+            lucide.createIcons(); // Initialize all icons
+        });
+
+        // --- SCROLL EVENT (Navbar Style) ---
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            const logo = document.getElementById('nav-logo');
+            const navLinks = document.getElementById('nav-links');
+            const navOrderBtn = document.getElementById('nav-order-btn');
+            const navAiBtn = document.getElementById('nav-ai-btn');
+
+            if (window.scrollY > 50 || currentPage === 'order') {
+                nav.classList.add('bg-white', 'shadow-xl', 'py-2');
+                nav.classList.remove('bg-transparent', 'py-5');
+                logo.classList.replace('h-16', 'h-12');
+                logo.classList.replace('md:h-20', 'h-12');
+                logo.classList.add('bg-white', 'p-1', 'rounded-xl');
+                logo.classList.remove('bg-white', 'p-2', 'rounded-2xl', 'shadow-lg');
+                navLinks.classList.replace('text-white', 'text-blue-950');
+                navOrderBtn.classList.add('bg-blue-700', 'text-white');
+                navOrderBtn.classList.remove('bg-white', 'text-blue-900');
+                navAiBtn.classList.replace('text-lime-300', 'text-blue-700');
+            } else {
+                nav.classList.add('bg-transparent', 'py-5');
+                nav.classList.remove('bg-white', 'shadow-xl', 'py-2');
+                logo.classList.replace('h-12', 'h-16');
+                logo.classList.add('md:h-20', 'bg-white', 'p-2', 'rounded-2xl', 'shadow-lg');
+                logo.classList.remove('bg-white', 'p-1', 'rounded-xl');
+                navLinks.classList.replace('text-blue-950', 'text-white');
+                navOrderBtn.classList.add('bg-white', 'text-blue-900');
+                navOrderBtn.classList.remove('bg-blue-700', 'text-white');
+                navAiBtn.classList.replace('text-blue-700', 'text-lime-300');
+            }
+        });
+
+        // --- NAVIGATION ---
+        function switchPage(page) {
+            currentPage = page;
+            const homeView = document.getElementById('home-view');
+            const orderView = document.getElementById('order-view');
+            const navOrderBtn = document.getElementById('nav-order-btn');
+            
+            if (page === 'home') {
+                homeView.classList.remove('hidden');
+                orderView.classList.add('hidden');
+                navOrderBtn.innerText = 'ĐẶT VÉ / HÀNG';
+                window.scrollTo(0,0);
+            } else {
+                homeView.classList.add('hidden');
+                orderView.classList.remove('hidden');
+                navOrderBtn.innerHTML = `GIỎ HÀNG (${cart.length})`;
+                window.scrollTo(0,0);
+            }
+            // Trigger scroll to update navbar styles
+            window.dispatchEvent(new Event('scroll'));
+        }
+
+        function toggleMobileMenu() {
+            isMobileMenuOpen = !isMobileMenuOpen;
+            const menu = document.getElementById('mobile-menu');
+            const icon = document.getElementById('mobile-menu-icon');
+            
+            if (isMobileMenuOpen) {
+                menu.classList.remove('hidden');
+                icon.setAttribute('data-lucide', 'x');
+            } else {
+                menu.classList.add('hidden');
+                icon.setAttribute('data-lucide', 'menu');
+            }
+            lucide.createIcons();
+        }
+
+        // --- RENDERING DYNAMIC CONTENT ---
+        function renderActivities() {
+            const container = document.getElementById('activity-gallery');
+            if(!container) return;
+            
+            let html = '';
+            activities.forEach(act => {
+                html += `
+                <div class="group relative h-80 rounded-[2rem] overflow-hidden cursor-pointer shadow-md">
+                    <img src="${act.img}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" alt="${act.title}" />
+                    <div class="absolute inset-0 bg-gradient-to-t from-blue-950/90 via-blue-900/40 to-transparent"></div>
+                    <div class="absolute bottom-0 left-0 p-8 w-full transform translate-y-6 group-hover:translate-y-0 transition-transform duration-300">
+                        <h4 class="text-2xl font-black text-white mb-2">${act.title}</h4>
+                        <p class="text-blue-100 text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-300 delay-100 line-clamp-2">${act.desc}</p>
+                    </div>
+                </div>`;
+            });
+            container.innerHTML = html;
+        }
+
+        function renderProducts() {
+            const container = document.getElementById('product-list');
+            if(!container) return;
+
+            let html = '';
+            products.forEach(p => {
+                html += `
+                <div class="bg-white rounded-[3rem] overflow-hidden border-4 border-stone-50 hover:border-blue-200 transition-all shadow-lg group">
+                    <div class="h-56 overflow-hidden relative">
+                        <img src="${p.img}" alt="${p.name}" class="w-full h-full object-cover group-hover:scale-110 transition-all duration-700" />
+                        <div class="absolute top-4 left-4 bg-lime-400 text-blue-900 px-4 py-1.5 rounded-2xl text-xs font-black shadow-md">
+                            ${p.category}
+                        </div>
+                    </div>
+                    <div class="p-8">
+                        <h4 class="text-2xl font-black text-blue-950 mb-3 truncate">${p.name}</h4>
+                        <div class="flex justify-between items-center">
+                            <span class="text-blue-700 font-black text-2xl">${p.price}</span>
+                            <button onclick="addToCart(${p.id})" class="bg-blue-700 hover:bg-blue-800 text-white p-4 rounded-2xl transition-all shadow-xl active:scale-95 group-hover:px-6">
+                                <i data-lucide="plus" class="w-6 h-6"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>`;
+            });
+            container.innerHTML = html;
+            lucide.createIcons();
+        }
+
+        // --- CART LOGIC ---
+        function addToCart(id) {
+            const product = products.find(p => p.id === id);
+            const existing = cart.find(item => item.id === id);
+            
+            if (existing) {
+                existing.quantity += 1;
+            } else {
+                cart.push({ ...product, quantity: 1 });
+            }
+            updateCartUI();
+        }
+
+        function updateCartQuantity(id, delta) {
+            const item = cart.find(i => i.id === id);
+            if (item) {
+                item.quantity = Math.max(1, item.quantity + delta);
+                updateCartUI();
+            }
+        }
+
+        function removeFromCart(id) {
+            cart = cart.filter(item => item.id !== id);
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const emptyMsg = document.getElementById('empty-cart-msg');
+            const cartItems = document.getElementById('cart-items');
+            const cartFooter = document.getElementById('cart-footer');
+            const totalEl = document.getElementById('cart-total');
+            const navOrderBtn = document.getElementById('nav-order-btn');
+
+            if (currentPage === 'order') {
+                navOrderBtn.innerHTML = `GIỎ HÀNG (${cart.length})`;
+            }
+
+            if (cart.length === 0) {
+                emptyMsg.classList.remove('hidden');
+                cartItems.classList.add('hidden');
+                cartFooter.classList.add('hidden');
+            } else {
+                emptyMsg.classList.add('hidden');
+                cartItems.classList.remove('hidden');
+                cartFooter.classList.remove('hidden');
+
+                let total = 0;
+                let html = '';
+                cart.forEach(item => {
+                    total += item.priceNum * item.quantity;
+                    html += `
+                    <div class="flex gap-4 items-center bg-white/5 p-5 rounded-3xl border border-white/10">
+                        <img src="${item.img}" class="w-16 h-16 rounded-2xl object-cover" />
+                        <div class="flex-1">
+                            <h5 class="font-bold text-sm leading-tight mb-1">${item.name}</h5>
+                            <p class="text-lime-400 font-black text-xs mb-3">${item.price}</p>
+                            <div class="flex items-center gap-4">
+                                <button type="button" onclick="updateCartQuantity(${item.id}, -1)" class="p-1 bg-white/10 rounded-lg hover:bg-white/20"><i data-lucide="minus" class="w-4 h-4"></i></button>
+                                <span class="font-black text-sm">${item.quantity}</span>
+                                <button type="button" onclick="updateCartQuantity(${item.id}, 1)" class="p-1 bg-white/10 rounded-lg hover:bg-white/20"><i data-lucide="plus" class="w-4 h-4"></i></button>
+                            </div>
+                        </div>
+                        <button type="button" onclick="removeFromCart(${item.id})" class="text-stone-500 hover:text-red-400"><i data-lucide="trash-2" class="w-5 h-5"></i></button>
+                    </div>`;
+                });
+                cartItems.innerHTML = html;
+                totalEl.innerText = total.toLocaleString('vi-VN') + 'đ';
+                lucide.createIcons();
+            }
+        }
+
+        // --- FORM HANDLING ---
+        function handleFormSubmit(e, formId, successId, isOrder = false) {
+            e.preventDefault();
+            const form = document.getElementById(formId);
+            const success = document.getElementById(successId);
+            
+            form.classList.add('hidden');
+            success.classList.remove('hidden');
+            success.classList.add('flex'); // Because it uses flex-col
+
+            setTimeout(() => {
+                form.classList.remove('hidden');
+                success.classList.add('hidden');
+                success.classList.remove('flex');
+                form.reset();
+                
+                if (isOrder) {
+                    cart = [];
+                    updateCartUI();
+                    switchPage('home');
+                }
+            }, 5000);
+        }
+
+        // --- AI CHATBOT LOGIC ---
+        const API_KEY = ""; // Môi trường thực thi sẽ tự điền nếu có
+        
+        function toggleChat(show) {
+            isChatOpen = show;
+            const chatInterface = document.getElementById('chat-interface');
+            const chatBtn = document.getElementById('chat-btn');
+            
+            if (isChatOpen) {
+                chatInterface.classList.remove('hidden');
+                chatBtn.classList.add('hidden');
+                renderChatMessages();
+            } else {
+                chatInterface.classList.add('hidden');
+                chatBtn.classList.remove('hidden');
+            }
+        }
+
+        function renderChatMessages() {
+            const container = document.getElementById('chat-messages');
+            let html = '';
+            chatMessages.forEach(msg => {
+                html += `
+                <div class="flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}">
+                    <div class="max-w-[85%] p-6 rounded-[2.5rem] text-sm font-bold shadow-sm leading-relaxed ${msg.role === 'user' ? 'bg-blue-700 text-white rounded-tr-none' : 'bg-white border-2 border-blue-50 text-blue-950 rounded-tl-none'}">
+                        ${msg.text}
+                    </div>
+                </div>`;
+            });
+            container.innerHTML = html;
+            container.scrollTop = container.scrollHeight;
+        }
+
+        async function callGemini(prompt, systemPrompt) {
+            if(!API_KEY) {
+                await new Promise(r => setTimeout(r, 1000));
+                return "Xin lỗi, API Key chưa được thiết lập. (Tính năng này cần API key để hoạt động).";
+            }
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${API_KEY}`;
+            const payload = {
+                contents: [{ parts: [{ text: prompt }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] }
+            };
+            
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await response.json();
+                return data.candidates?.[0]?.content?.parts?.[0]?.text || "Có lỗi xảy ra, thử lại sau.";
+            } catch (err) {
+                return "Hệ thống AI đang bảo trì, bạn hỏi lại sau nhé!";
+            }
+        }
+
+        async function handleChatSend() {
+            const inputEl = document.getElementById('chat-input');
+            const text = inputEl.value.trim();
+            if (!text) return;
+            
+            chatMessages.push({ role: 'user', text: text });
+            inputEl.value = '';
+            renderChatMessages();
+
+            // Typing indicator
+            chatMessages.push({ role: 'ai', text: '<i data-lucide="loader-2" class="animate-spin w-5 h-5"></i>' });
+            renderChatMessages();
+            lucide.createIcons();
+
+            const systemPrompt = "Bạn là Unet Buddy ✨. Trả lời thân thiện về các dịch vụ của UNET Eco Farm bằng tiếng Việt.";
+            const aiResponse = await callGemini(text, systemPrompt);
+            
+            chatMessages.pop(); // remove loader
+            chatMessages.push({ role: 'ai', text: aiResponse });
+            renderChatMessages();
+        }
+
+    </script>
+</body>
+</html>
